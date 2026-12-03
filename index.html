@@ -903,6 +903,29 @@
     100% { transform: scale(1); }
   }
   .pop { animation: pop 0.22s ease; }
+  .footnote { white-space: normal; }
+  .formula-card { height: auto; min-height: 186px; }
+  .formula-pills { flex-wrap: wrap; }
+  .page { max-width: 100%; }
+  @media (max-width: 560px) {
+    .header, .formula-section { margin-left: 16px; margin-right: 16px; }
+    .example-block, .footnote-section { padding-left: 16px; padding-right: 16px; }
+    .formula-card { padding: 20px 12px; }
+    .fpill { min-width: 70px; padding: 10px 6px; }
+    .fpill-num { font-size: 20px; }
+    .header-title { font-size: 25px; }
+    .units-calc-bar { flex-wrap: wrap; }
+  }
+  #supplyDetails:empty { display: none; }
+  /* Match the reference typography consistently across native controls. */
+  input, select, button { font-family: inherit; }
+  .fpill-num, .fpill-num small { font-family: inherit; font-weight: 800; }
+  .fpill-num .unit-white { font-size: 15px; font-weight: 400; }
+  .fpill-sub { font-family: inherit; font-weight: 600; }
+  .fpill-top { min-height: 40px; display: flex; align-items: center; justify-content: center; }
+  .fpill { justify-content: center; }
+  .formula-pills { align-items: center; }
+
 </style>
 </head>
 <body>
@@ -929,13 +952,14 @@
       <div class="dropdown-col">
         <label class="program-select-label">Select Your Medication:</label>
         <div class="program-select-box">
-          <select id="programSelect" onchange="updateProgram(this.value)">
+          <select id="programSelect">
             <option value="sem_glycine">Semaglutide+Glycine+B12</option>
             <option value="sem_flex">Semaglutide Flex-Dose</option>
+              <option value="sem_flex_ds">Semaglutide Flex-Dose DS</option>
             <option value="tirz_glycine">Tirzepatide+Glycine+B12</option>
             <option value="tirz_flex">Tirzepatide Flex-Dose</option>
-            <option value="sem">Sermorelin</option>
-            <option value="bio_plus">Bioboost Plus</option>
+             <option value="tirz_flex_forte">Tirzepatide Flex-Dose Forte</option>
+            
             
           </select>
           <span class="select-arrow">▾</span>
@@ -947,18 +971,11 @@
         <label class="program-select-label">Select #mL for your program:</label>
         <div class="program-select-box">
           <select id="mlSelect">
-            <option value="0.5">0.5 mL</option>
-            <option value="1">1 mL</option>
-            <option value="2">2 mL</option>
-            <option value="3">3 mL</option>
-            <option value="4">4 mL</option>
-            <option value="5" selected>5 mL</option>
-            <option value="6">6 mL</option>
-            <option value="9">9 mL</option>
-            <option value="10">10 mL</option>
-            <option value="12">12 mL</option>
-            <option value="16">16 mL</option>
-            <option value="30">30 mL</option>
+            <option value="" selected disabled>Select your program</option>
+            <option value="1">1 mL - 5 mg</option>
+            <option value="2">2 mL - 10 mg</option>
+            <option value="3">3 mL - 15 mg</option>
+            <option value="4">4 mL - 20 mg</option>
           </select>
           <span class="select-arrow">▾</span>
         </div>
@@ -970,8 +987,8 @@
     <div class="units-calc-bar">
       <span class="units-calc-label">Total # of units available:</span>
       <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex-shrink:0;">
-        <span class="units-calc-value" id="totalUnitsDisplay">500 units</span>
-        <span class="units-calc-formula" id="totalUnitsFormula">(5 mL × 100)</span>
+        <span class="units-calc-value" id="totalUnitsDisplay">—</span>
+        <span class="units-calc-formula" id="totalUnitsFormula"></span>
       </div>
     </div>
 
@@ -979,7 +996,7 @@
     <div class="dose-entry-wrap">
       <label class="dose-entry-label">Enter your dose below:</label>
       <div class="dose-entry-box">
-        <input class="dose-entry-input" id="doseEntryInput" type="number" min="1" max="1000" placeholder="e.g. 30" />
+        <input class="dose-entry-input" id="doseEntryInput" type="number" min="0.01" max="1000" step="any" placeholder="e.g. 30" />
         <span class="dose-entry-unit"># units / dose</span>
       </div>
     </div>
@@ -990,7 +1007,7 @@
       <div class="program-select-box">
         <select id="frequencySelect">
           <option value="3.5">Twice a week</option>
-          <option value="7">Once a week</option>
+          <option value="7" selected>Once a week</option>
           <option value="10">Once every 10 days</option>
           <option value="14">Once every 2 weeks</option>
         </select>
@@ -1009,7 +1026,7 @@
         <!-- Pill 1: Total Units -->
         <div class="fpill">
           <div class="fpill-top">
-            <span class="fpill-num"><span id="formulaUnits">500</span><span class="unit-white"> units</span></span>
+            <span class="fpill-num"><span id="formulaUnits">—</span><span class="unit-white"> units</span></span>
           </div>
           <div class="fpill-divider"></div>
           <span class="fpill-sub">Total # units</span>
@@ -1044,15 +1061,15 @@
         </div>
 
       </div>
+      <p id="supplyDetails" style="color:var(--white);font-size:13px;text-align:center;margin-top:12px" aria-live="polite"></p>
     </div>
   </div>
 
   <!-- FOOTNOTE -->
   <div class="footnote-section">
     <div class="footnote">
-      <strong>Note:</strong>  Results are estimated and may vary according to accurate titration or adjustment/s to your dosing schedule.</div>
+      <strong>Note:</strong> Results are estimated and may vary according to accurate titration or adjustment/s to your dosing schedule.</div>
 </div>
-
   <!-- FOOTER -->
   <div class="footer">
     <div class="logo-wrap">
@@ -1063,90 +1080,178 @@
 </div>
 </div>
 <script>
-  // ── STATE ─────────────────────────────
-  var selectedMl = 5;
-  var programs = {
-    sem_glycine:  'Compounded Semaglutide+Glycine+B12',
-    sem_flex:     'Compounded Semaglutide (Flex-Dose)',
-    tirz_glycine: 'Compounded Tirzepatide+Glycine+B12',
-    tirz_flex:    'Compounded Tirzepatide (Flex-Dose)'
-  };
-
-  function get(id) { return document.getElementById(id); }
-  function set(id, val) { var el = get(id); if (el) el.textContent = val; }
-
-  function updateAll() {
-    var ml         = parseFloat(get('mlSelect').value) || 5;
-    var dose       = parseFloat(get('doseEntryInput').value);
-    var freqDays   = parseFloat(get('frequencySelect').value) || 7;
-    var totalUnits = Math.round(ml * 100);
-    selectedMl = ml;
-
-    // Total units bar
-    set('totalUnitsDisplay', totalUnits + ' units');
-    set('totalUnitsFormula', '(' + ml + ' mL × 100)');
-    set('formulaUnits', totalUnits);
-
-    // Show the extra box only for 'Once every 10 days' (10) or 'Once every 2 weeks' (14)
-    var multOp = get('formulaMultOp');
-    var multPill = get('formulaMultPill');
-    if (freqDays === 10) {
-      set('formulaDoseSub', 'units');
-      if (multOp) {
-        multOp.style.display = 'block';
-        multOp.textContent = '÷';
-      }
-      if (multPill) multPill.style.display = 'flex';
-      set('formulaMultVal', '.7');
-    } else if (freqDays === 14) {
-      set('formulaDoseSub', 'units');
-      if (multOp) {
-        multOp.style.display = 'block';
-        multOp.textContent = '×';
-      }
-      if (multPill) multPill.style.display = 'flex';
-      set('formulaMultVal', '2');
-    } else {
-      set('formulaDoseSub', 'units per week');
-      if (multOp) multOp.style.display = 'none';
-      if (multPill) multPill.style.display = 'none';
+  'use strict';
+  const get = id => document.getElementById(id);
+  const set = (id, value) => { get(id).textContent = value; };
+  const format = value => Number(value.toPrecision(10)).toString();
+  function calculateSupply(ml, dose, days) {
+    if (!Number.isFinite(ml) || ml <= 0 || !Number.isFinite(dose) || dose < 0.01 || dose > 1000 || ![3.5,7,10,14].includes(days)) return null;
+    const total = ml * 100;
+    const weekly = dose * 7 / days;
+    const ratio = total / dose;
+    const fullDoses = Math.floor(ratio + Number.EPSILON * Math.max(1, ratio) * 4);
+    return {total, weekly, weeks: total / weekly, fullDoses, remaining: Math.max(0, total - fullDoses * dose)};
+  }
+  const program = {
+  "sem_glycine": [
+    [
+      1,
+      "1 mL - 5 mg"
+    ],
+    [
+      2,
+      "2 mL - 10 mg"
+    ],
+    [
+      3,
+      "3 mL - 15 mg"
+    ],
+    [
+      4,
+      "4 mL - 20 mg"
+    ]
+  ],
+  "sem_flex": [
+    [
+      1,
+      "1 mL - 2.5 mg"
+    ],
+    [
+      2,
+      "2 mL - 5 mg"
+    ],
+    [
+      3,
+      "3 mL - 7.5 mg"
+    ],
+    [
+      5,
+      "5 mL - 12.5 mg"
+    ],
+    [
+      10,
+      "10 mL - 25 mg"
+    ]
+  ],
+  "sem_flex_ds": [
+    [
+      3,
+      "3 mL - 15 mg, 5 mg/mL"
+    ]
+  ],
+  "tirz_glycine": [
+    [
+      1,
+      "1 mL - 10 mg"
+    ],
+    [
+      2,
+      "2 mL - 20 mg"
+    ],
+    [
+      4,
+      "4 mL - 40 mg"
+    ],
+    [
+      6,
+      "6 mL - 60 mg"
+    ],
+    [
+      8,
+      "8 mL - 80 mg"
+    ],
+    [
+      9,
+      "9 mL - 90 mg"
+    ],
+    [
+      12,
+      "12 mL - 120 mg"
+    ],
+    [
+      16,
+      "16 mL - 160 mg"
+    ]
+  ],
+  "tirz_flex": [
+    [
+      1,
+      "1 mL - 10 mg"
+    ],
+    [
+      2,
+      "2 mL - 20 mg"
+    ],
+    [
+      3,
+      "3 mL - 30 mg"
+    ],
+    [
+      4,
+      "4 mL - 40 mg"
+    ],
+    [
+      5,
+      "5 mL - 50 mg"
+    ],
+    [
+      6,
+      "6 mL - 60 mg"
+    ],
+    [
+      10,
+      "10 mL - 100 mg"
+    ]
+  ],
+  "tirz_flex_forte": [
+    [
+      4,
+      "4 mL - 60 mg, 15 mg/mL"
+    ]
+  ]
+};
+  function updateProgram() {
+    const select = get('mlSelect');
+    const programs = program[get('programSelect').value] || [];
+    select.replaceChildren();
+    if (programs.length !== 1) {
+      const placeholder = new Option('Select your program', '', true, true);
+      placeholder.disabled = true;
+      select.add(placeholder);
     }
-
-    // Formula pills
-    if (dose > 0 && !isNaN(dose)) {
-      var dosesPerWeek = 7 / freqDays;
-      var unitsPerWeek = dose * dosesPerWeek;
-
-      // For Twice a week, show total weekly units (e.g., 30 * 2 = 60); otherwise show the dose itself (e.g., 20)
-      var displayDose = (freqDays === 3.5) ? unitsPerWeek : dose;
-      var formattedDisplayDose = Number.isInteger(displayDose)
-        ? displayDose
-        : parseFloat(displayDose.toFixed(1));
-
-      set('formulaDose', formattedDisplayDose);
-
-      var weeks = totalUnits / unitsPerWeek;
-      var formattedWeeks = (freqDays === 3.5 || freqDays === 7)
-        ? Math.floor(weeks)
-        : Math.round(weeks);
-      set('formulaResult', formattedWeeks + (formattedWeeks === 1 ? ' wk' : ' wks'));
-    } else {
+    for (const [ml, label] of programs) select.add(new Option(label, String(ml)));
+    if (programs.length === 1) select.value = String(programs[0][0]);
+    updateAll();
+  }
+  function updateAll() {
+    const ml = Number(get('mlSelect').value);
+    const dose = get('doseEntryInput').valueAsNumber;
+    const days = Number(get('frequencySelect').value);
+    const total = ml * 100;
+    set('totalUnitsDisplay', ml > 0 ? format(total) + ' units' : '—');
+    set('totalUnitsFormula', ml > 0 ? '(' + ml + ' mL × 100)' : '');
+    set('formulaUnits', ml > 0 ? format(total) : '—');
+    get('formulaMultOp').style.display = 'none';
+    get('formulaMultPill').style.display = 'none';
+    set('formulaDoseSub', 'units per week');
+    const result = calculateSupply(ml, dose, days);
+    if (!result) {
       set('formulaDose', '—');
       set('formulaResult', '—');
+      set('supplyDetails', '');
+      return;
     }
-
+    set('formulaDose', format(result.weekly));
+    set('formulaResult', Math.floor(result.weeks + Number.EPSILON * Math.max(1, result.weeks) * 4) + ' wks');
+    set('supplyDetails', '');
   }
-
-  // Wire up all inputs — no inline handlers needed
-  get('mlSelect').addEventListener('change', updateAll);
+  ['mlSelect','frequencySelect'].forEach(id => get(id).addEventListener('change', updateAll));
   get('doseEntryInput').addEventListener('input', updateAll);
-  get('frequencySelect').addEventListener('change', updateAll);
-  get('programSelect').addEventListener('change', function() {
-    set('medName', programs[this.value] || '');
+  get('programSelect').addEventListener('change', () => {
+    get('doseEntryInput').value = '';
+    updateProgram();
   });
-
-  // Run once on page load
-  updateAll();
+  updateProgram();
 </script>
 </body>
 </html>
